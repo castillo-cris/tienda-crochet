@@ -1,0 +1,62 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { ENVIO } from "../config";
+import { formatoCOP } from "../lib/formato";
+
+// ⚠ Revisa y ajusta estos textos con tus datos reales (tiempos, políticas, etc.)
+const preguntas = [
+  {
+    p: "¿Cuánto tardan en tejer mi muñeco?",
+    r: "Los muñecos marcados como «Disponible ya» salen del taller en 1 o 2 días. Los «Por encargo» se tejen especialmente para ti: el tiempo aparece en la ficha de cada producto (por ejemplo, 5 a 8 días). Los pedidos personalizados te los confirmamos al cotizar.",
+  },
+  {
+    p: "¿Cómo se calcula el envío?",
+    r: `Hacemos envíos a toda Colombia. El envío cuesta ${formatoCOP(ENVIO.primerMunecoCOP)} por el primer muñeco y ${formatoCOP(ENVIO.adicionalCOP)} por cada muñeco adicional del mismo pedido. Verás el total antes de enviar tu pedido.`,
+  },
+  {
+    p: "¿Cuánto demora en llegar?",
+    r: "Una vez despachado, el tiempo de entrega depende de tu ciudad (normalmente entre 2 y 5 días hábiles). Te compartimos la guía de rastreo por WhatsApp.",
+  },
+  {
+    p: "¿Cómo hago mi pedido y cómo pago?",
+    r: "Agrega tus muñecos a «Mi pedido», llena tus datos de envío y presiona «Enviar pedido por WhatsApp». Allí te confirmamos todo y te damos los datos para pagar por Nequi, Daviplata, Bre-B o transferencia bancaria. Empezamos a tejer o a despachar cuando recibimos el pago.",
+  },
+  {
+    p: "¿Los muñecos son seguros para bebés?",
+    r: "Nuestros amigurumis llevan relleno hipoalergénico. Si es para un bebé menor de 3 años, avísanos por WhatsApp y te lo hacemos con ojos bordados, sin piezas pequeñas que se puedan desprender.",
+  },
+  {
+    p: "¿Cómo cuido mi muñeco?",
+    r: "Lávalo a mano con agua fría y jabón suave, sin retorcerlo, y déjalo secar a la sombra. Evita la secadora y el sol directo para que conserve su forma y sus colores.",
+  },
+  {
+    p: "¿Puedo pedir un muñeco con otros colores o un diseño propio?",
+    r: "¡Claro! Usa la sección de pedidos personalizados y cuéntanos tu idea. Te cotizamos por WhatsApp.",
+  },
+  {
+    p: "¿Hacen cambios o devoluciones?",
+    r: "Si tu pedido llega con algún defecto de fabricación, escríbenos dentro de las 48 horas siguientes con una foto y lo solucionamos.",
+  },
+];
+---
+<Layout titulo="Preguntas frecuentes | Nohé" descripcion="Tiempos de tejido, envíos, formas de pago y cuidados de tu amigurumi.">
+  <section class="mx-auto max-w-2xl px-4 py-10">
+    <h1 class="font-titulo text-3xl font-bold sm:text-4xl">Preguntas frecuentes</h1>
+    <div class="mt-6 space-y-3">
+      {preguntas.map((q) => (
+        <details class="group rounded-2xl bg-white p-4 shadow-sm">
+          <summary class="cursor-pointer list-none font-bold marker:hidden">
+            <span class="flex items-center justify-between gap-3">
+              {q.p}
+              <span class="text-terracota transition group-open:rotate-45" aria-hidden="true">＋</span>
+            </span>
+          </summary>
+          <p class="mt-3 text-cacao-suave">{q.r}</p>
+        </details>
+      ))}
+    </div>
+    <p class="mt-8 text-center text-cacao-suave">
+      ¿Otra duda? Escríbenos por WhatsApp con el botón verde. 💬
+    </p>
+  </section>
+</Layout>

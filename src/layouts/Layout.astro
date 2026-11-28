@@ -2,8 +2,27 @@
 import "../styles/global.css";
 import { TIENDA } from "../config";
 
-const { titulo = TIENDA.nombre, descripcion = TIENDA.descripcion } = Astro.props;
-const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent("¡Hola! Quisiera más información sobre sus muñecos 🧶")}`;
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  ocultarWhatsApp?: boolean;
+}
+
+const {
+  titulo = `${TIENDA.nombre} | Amigurumis tejidos a mano`,
+  descripcion = TIENDA.descripcion,
+  ocultarWhatsApp = false,
+} = Astro.props;
+
+const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(
+  "¡Hola! Quisiera más información sobre sus muñecos 🧶"
+)}`;
+
+const enlaces = [
+  { href: "/catalogo", texto: "Catálogo" },
+  { href: "/personalizados", texto: "Personalizados" },
+  { href: "/preguntas-frecuentes", texto: "Preguntas" },
+];
 ---
 <!doctype html>
 <html lang="es-CO">
@@ -12,7 +31,11 @@ const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent("¡Ho
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    <link rel="icon" href="/logo.png" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,17 +44,44 @@ const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent("¡Ho
     />
   </head>
   <body class="bg-crema text-cacao font-texto antialiased">
-    <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur border-b border-durazno/50">
-      <div class="mx-auto max-w-6xl flex items-center justify-between px-4 py-3">
-        <a href="/" class="flex items-center gap-2">
-          <img src="/logo.png" alt={`Logo ${TIENDA.nombre}`} class="h-10 w-auto" />
-          <span class="font-titulo text-lg font-bold hidden sm:inline">{TIENDA.nombre}</span>
+    <header class="sticky top-0 z-40 border-b border-durazno/50 bg-crema/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+        <a href="/" class="flex items-center gap-2" aria-label={`Inicio ${TIENDA.nombre}`}>
+          <img src="/logo.webp" alt="" width="48" height="48" class="h-12 w-12" />
+          <span class="font-titulo text-xl font-bold">{TIENDA.nombre}</span>
         </a>
-        <nav class="flex items-center gap-4 text-sm font-semibold">
-          <a href="/catalogo" class="hover:text-terracota">Catálogo</a>
-          <a href="/personalizados" class="hover:text-terracota">Personalizados</a>
-          <a href="/preguntas-frecuentes" class="hover:text-terracota">Preguntas</a>
+
+        <nav class="hidden items-center gap-6 text-sm font-semibold sm:flex" aria-label="Principal">
+          {enlaces.map((e) => (
+            <a href={e.href} class="hover:text-terracota">{e.texto}</a>
+          ))}
         </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/pedido"
+            class="relative flex items-center gap-1 rounded-full bg-terracota px-4 py-2 text-sm font-bold text-white"
+            aria-label="Ver mi pedido"
+          >
+            🛒 <span class="hidden sm:inline">Mi pedido</span>
+            <span
+              data-carrito-contador
+              class="hidden min-w-5 rounded-full bg-mostaza px-1.5 text-center text-xs font-bold text-cacao"
+            >0</span>
+          </a>
+
+          <details class="relative sm:hidden">
+            <summary
+              class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full bg-lana text-xl"
+              aria-label="Abrir menú"
+            >☰</summary>
+            <div class="absolute right-0 mt-2 w-48 rounded-2xl border border-durazno/50 bg-crema p-2 shadow-lg">
+              {enlaces.map((e) => (
+                <a href={e.href} class="block rounded-xl px-3 py-2 font-semibold hover:bg-lana">{e.texto}</a>
+              ))}
+            </div>
+          </details>
+        </div>
       </div>
     </header>
 
@@ -39,26 +89,64 @@ const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent("¡Ho
       <slot />
     </main>
 
-    <footer class="mt-16 bg-lana border-t border-durazno/50">
-      <div class="mx-auto max-w-6xl px-4 py-8 text-sm text-cacao-suave space-y-2">
+    <footer class="mt-16 border-t border-durazno/50 bg-lana">
+      <div class="mx-auto max-w-6xl space-y-2 px-4 py-8 text-sm text-cacao-suave">
         <p class="font-titulo text-base text-cacao">{TIENDA.nombre}</p>
-        <p>Muñecos tejidos a mano con mucho cariño.</p>
-        <p class="flex gap-4">
-          <a href={TIENDA.instagram} class="underline">Instagram</a>
-          <a href={TIENDA.tiktok} class="underline">TikTok</a>
-          <a href={waHola} class="underline">WhatsApp</a>
+        <p>Amigurumis tejidos a crochet, hechos a mano con mucho cariño.</p>
+        <p class="flex flex-wrap gap-4">
+          <a href={TIENDA.instagram} class="underline" target="_blank" rel="noopener">Instagram</a>
+          <a href={TIENDA.tiktok} class="underline" target="_blank" rel="noopener">TikTok</a>
+          <a href={waHola} class="underline" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="/preguntas-frecuentes" class="underline">Preguntas frecuentes</a>
         </p>
       </div>
     </footer>
 
-    <a
-      href={waHola}
-      target="_blank"
-      rel="noopener"
-      aria-label="Escríbenos por WhatsApp"
-      class="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-wa px-4 py-3 font-bold text-white shadow-lg"
-    >
-      <span>💬</span><span class="hidden sm:inline">WhatsApp</span>
-    </a>
+    {!ocultarWhatsApp && (
+      <a
+        href={waHola}
+        target="_blank"
+        rel="noopener"
+        aria-label="Escríbenos por WhatsApp"
+        class="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-wa px-4 py-3 font-bold text-white shadow-lg"
+      >
+        <span aria-hidden="true">💬</span><span class="hidden sm:inline">WhatsApp</span>
+      </a>
+    )}
+
+    <div
+      id="aviso"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-cacao px-5 py-3 text-sm font-bold text-white opacity-0 shadow-lg transition-opacity duration-300"
+    ></div>
+
+    <script>
+      import { totalUnidades } from "../lib/carrito";
+
+      function pintarContador() {
+        const n = totalUnidades();
+        document.querySelectorAll<HTMLElement>("[data-carrito-contador]").forEach((el) => {
+          el.textContent = String(n);
+          el.classList.toggle("hidden", n === 0);
+        });
+      }
+
+      let temporizador: number | undefined;
+      function mostrarAviso(texto: string) {
+        const aviso = document.getElementById("aviso");
+        if (!aviso) return;
+        aviso.textContent = texto;
+        aviso.classList.remove("opacity-0");
+        clearTimeout(temporizador);
+        temporizador = window.setTimeout(() => aviso.classList.add("opacity-0"), 2200);
+      }
+
+      pintarContador();
+      window.addEventListener("carrito:cambio", pintarContador);
+      window.addEventListener("storage", pintarContador);
+      window.addEventListener("pageshow", pintarContador);
+      window.addEventListener("carrito:aviso", (e) => mostrarAviso(String((e as CustomEvent).detail)));
+    </script>
   </body>
 </html>

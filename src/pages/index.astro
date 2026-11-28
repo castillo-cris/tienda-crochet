@@ -1,29 +1,85 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { TIENDA } from "../config";
+import ProductoCard from "../components/ProductoCard.astro";
+import { productos } from "../lib/productos";
+import { TIENDA, ENVIO } from "../config";
+import { formatoCOP } from "../lib/formato";
+
+const marcados = productos.filter((p) => p.destacado);
+const destacados = (marcados.length > 0 ? marcados : productos).slice(0, 4);
+const categorias = [...new Set(productos.map((p) => p.categoria))];
 ---
 <Layout>
-  <section class="mx-auto max-w-6xl px-4 py-12 sm:py-20 text-center">
-    <p class="font-semibold text-terracota">Hecho a mano 🧶</p>
-    <h1 class="mt-2 font-titulo text-4xl sm:text-6xl font-bold leading-tight">
-      Muñecos tejidos para abrazar
-    </h1>
-    <p class="mx-auto mt-4 max-w-xl text-lg text-cacao-suave">
-      Amigurumis únicos en crochet, hechos con cariño. Elige el tuyo y pídelo por WhatsApp.
-    </p>
-    <a
-      href="/catalogo"
-      class="mt-8 inline-block rounded-full bg-terracota px-8 py-4 text-lg font-bold text-white shadow hover:opacity-90"
-    >
-      Ver catálogo
-    </a>
+  <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:py-16 md:grid-cols-2">
+    <div class="text-center md:text-left">
+      <p class="font-semibold text-terracota">Hecho a mano 🧶</p>
+      <h1 class="mt-2 font-titulo text-4xl font-bold leading-tight sm:text-5xl">
+        Muñecos tejidos para abrazar
+      </h1>
+      <p class="mt-4 max-w-xl text-lg text-cacao-suave">
+        Amigurumis únicos en crochet, hechos con cariño. Elige el tuyo y pídelo por WhatsApp.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
+        <a href="/catalogo" class="rounded-full bg-terracota px-8 py-4 text-lg font-bold text-white shadow hover:opacity-90">
+          Ver catálogo
+        </a>
+        <a href="/personalizados" class="rounded-full border-2 border-terracota px-8 py-4 text-lg font-bold text-terracota hover:bg-lana">
+          Pedir uno personalizado
+        </a>
+      </div>
+    </div>
+    <div class="flex justify-center">
+      <img
+        src="/logo.webp"
+        alt={`Logo de ${TIENDA.nombre}: amigurumis tejidos a crochet`}
+        width="600"
+        height="600"
+        class="w-64 drop-shadow-lg sm:w-80"
+      />
+    </div>
   </section>
 
   <section class="bg-lana py-10">
-    <div class="mx-auto max-w-6xl grid gap-6 px-4 text-center sm:grid-cols-3">
-      <div><p class="text-2xl">🧶</p><p class="font-bold">Hecho a mano</p><p class="text-sm text-cacao-suave">Cada pieza es única</p></div>
-      <div><p class="text-2xl">📦</p><p class="font-bold">Envíos a toda Colombia</p><p class="text-sm text-cacao-suave">Te calculamos el envío al pedir</p></div>
-      <div><p class="text-2xl">💬</p><p class="font-bold">Pedido por WhatsApp</p><p class="text-sm text-cacao-suave">Pagas por Nequi, Daviplata, Bre-B o transferencia</p></div>
+    <div class="mx-auto grid max-w-6xl gap-6 px-4 text-center sm:grid-cols-3">
+      <div><p class="text-3xl">🧶</p><p class="font-bold">Hecho a mano</p><p class="text-sm text-cacao-suave">Cada pieza es única</p></div>
+      <div><p class="text-3xl">📦</p><p class="font-bold">Envíos a toda Colombia</p><p class="text-sm text-cacao-suave">Desde {formatoCOP(ENVIO.primerMunecoCOP)}</p></div>
+      <div><p class="text-3xl">💬</p><p class="font-bold">Pedido por WhatsApp</p><p class="text-sm text-cacao-suave">Pagas por Nequi, Daviplata, Bre-B o transferencia</p></div>
     </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <div class="flex items-end justify-between gap-4">
+      <h2 class="font-titulo text-3xl font-bold">Algunos de nuestros muñecos</h2>
+      <a href="/catalogo" class="shrink-0 font-bold text-terracota underline">Ver todos</a>
+    </div>
+    {categorias.length > 1 && (
+      <div class="mt-4 flex flex-wrap gap-2">
+        {categorias.map((c) => (
+          <a href={`/catalogo?categoria=${encodeURIComponent(c)}`} class="rounded-full bg-lana px-4 py-1.5 text-sm font-semibold capitalize hover:bg-durazno/60">
+            {c}
+          </a>
+        ))}
+      </div>
+    )}
+    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {destacados.map((p) => <ProductoCard p={p} />)}
+    </div>
+  </section>
+
+  <section class="bg-lana py-12">
+    <div class="mx-auto max-w-4xl px-4">
+      <h2 class="text-center font-titulo text-3xl font-bold">¿Cómo comprar?</h2>
+      <ol class="mt-8 grid gap-6 sm:grid-cols-3">
+        <li class="rounded-2xl bg-white p-5 text-center shadow-sm"><p class="font-titulo text-3xl text-terracota">1</p><p class="mt-1 font-bold">Elige tus muñecos</p><p class="text-sm text-cacao-suave">Explora el catálogo y agrégalos a tu pedido.</p></li>
+        <li class="rounded-2xl bg-white p-5 text-center shadow-sm"><p class="font-titulo text-3xl text-terracota">2</p><p class="font-bold">Envía tu pedido</p><p class="text-sm text-cacao-suave">Llenas tus datos y se abre WhatsApp con tu pedido listo.</p></li>
+        <li class="rounded-2xl bg-white p-5 text-center shadow-sm"><p class="font-titulo text-3xl text-terracota">3</p><p class="font-bold">Paga y recibe</p><p class="text-sm text-cacao-suave">Te damos los datos de pago y despachamos tu pedido.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 py-12 text-center">
+    <h2 class="font-titulo text-3xl font-bold">¿Quieres un muñeco único?</h2>
+    <p class="mt-3 text-cacao-suave">Cuéntanos tu idea, el tamaño y los colores, y lo tejemos para ti.</p>
+    <a href="/personalizados" class="mt-6 inline-block rounded-full bg-terracota px-8 py-4 font-bold text-white hover:opacity-90">Hacer un pedido personalizado</a>
   </section>
 </Layout>

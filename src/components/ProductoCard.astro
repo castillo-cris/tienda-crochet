@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { imagenesDe, type Producto } from "../lib/productos";
+import { formatoCOP } from "../lib/formato";
+
+interface Props {
+  p: Producto;
+}
+const { p } = Astro.props;
+const fotos = imagenesDe(p);
+---
+<a
+  href={`/producto/${p.id}`}
+  class="group block h-full overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+>
+  {fotos[0] ? (
+    <Image
+      src={fotos[0]}
+      alt={p.nombre}
+      widths={[300, 500, 700]}
+      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+      class="aspect-square w-full object-cover"
+    />
+  ) : (
+    <div class="flex aspect-square w-full items-center justify-center bg-lana text-5xl">🧶</div>
+  )}
+  <div class="p-3">
+    <h3 class="font-titulo text-base font-bold leading-tight">{p.nombre}</h3>
+    <p class="mt-1 font-bold text-terracota">{formatoCOP(p.precio)}</p>
+    <span
+      class={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+        p.disponibilidad === "disponible" ? "bg-salvia/40" : "bg-mostaza/30"
+      }`}
+    >
+      {p.disponibilidad === "disponible"
+        ? "Disponible ya"
+        : `Por encargo${p.diasElaboracion ? ` · ${p.diasElaboracion}` : ""}`}
+    </span>
+  </div>
+</a>

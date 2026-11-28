@@ -1,0 +1,76 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const campo =
+  "mt-1 w-full rounded-xl border border-durazno bg-white px-4 py-3 outline-none focus:border-terracota";
+---
+<Layout titulo="Pedidos personalizados | Nohé" descripcion="Pide un amigurumi personalizado: tú pones la idea, nosotros lo tejemos.">
+  <section class="mx-auto max-w-2xl px-4 py-10">
+    <h1 class="font-titulo text-3xl font-bold sm:text-4xl">Pedidos personalizados</h1>
+    <p class="mt-3 text-cacao-suave">
+      ¿Una mascota, un personaje, un regalo especial? Cuéntanos tu idea y la tejemos para ti.
+      Te responderemos por WhatsApp con el precio y el tiempo de elaboración.
+    </p>
+
+    <ol class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+      <li class="rounded-2xl bg-lana p-4"><strong>1.</strong> Cuéntanos tu idea</li>
+      <li class="rounded-2xl bg-lana p-4"><strong>2.</strong> Te cotizamos por WhatsApp</li>
+      <li class="rounded-2xl bg-lana p-4"><strong>3.</strong> Lo tejemos y te lo enviamos</li>
+    </ol>
+
+    <form id="form" class="mt-8 space-y-4">
+      <label class="block font-semibold">Tu nombre
+        <input name="nombre" required autocomplete="name" class={campo} />
+      </label>
+      <label class="block font-semibold">¿Cuál es tu idea?
+        <textarea name="idea" required rows="4" placeholder="Ej: una gatita naranja con bufanda azul, parecida a mi mascota" class={campo}></textarea>
+      </label>
+      <label class="block font-semibold">Tamaño aproximado
+        <select name="tamano" class={campo}>
+          <option>Pequeño (10 a 15 cm)</option>
+          <option>Mediano (20 a 30 cm)</option>
+          <option>Grande (más de 35 cm)</option>
+          <option>No estoy seguro(a), asesórame</option>
+        </select>
+      </label>
+      <label class="block font-semibold">Colores que te gustan
+        <input name="colores" placeholder="Ej: rosado, blanco y verde menta" class={campo} />
+      </label>
+      <label class="block font-semibold">¿Para cuándo lo necesitas? (opcional)
+        <input name="fecha" type="date" class={campo} />
+      </label>
+      <button type="submit" class="w-full rounded-full bg-wa px-6 py-4 text-lg font-bold text-white shadow hover:opacity-90">
+        💬 Enviar mi idea por WhatsApp
+      </button>
+      <p class="text-center text-sm text-cacao-suave">
+        Las fotos de referencia las puedes adjuntar directamente en el chat de WhatsApp. 📷
+      </p>
+    </form>
+  </section>
+
+  <script>
+    import { construirMensajePersonalizado, enlaceWhatsApp } from "../lib/whatsapp";
+
+    const form = document.getElementById("form") as HTMLFormElement;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const g = (k: string) => String(f.get(k) ?? "");
+      const enlace = document.createElement("a");
+      enlace.href = enlaceWhatsApp(
+        construirMensajePersonalizado({
+          nombre: g("nombre"),
+          idea: g("idea"),
+          tamano: g("tamano"),
+          colores: g("colores"),
+          fecha: g("fecha"),
+        })
+      );
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+    });
+  </script>
+</Layout>

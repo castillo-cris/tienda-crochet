@@ -1,0 +1,175 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import ProductoCard from "../../components/ProductoCard.astro";
+import { productos, imagenesDe, type Producto } from "../../lib/productos";
+import { formatoCOP } from "../../lib/formato";
+import { ENVIO } from "../../config";
+
+export function getStaticPaths() {
+  return productos.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Producto };
+const fotos = imagenesDe(p);
+const opciones = p.opciones ?? [];
+const tituloOpcion = p.opcionesTitulo ?? "Color";
+const relacionados = productos
+  .filter((x) => x.id !== p.id && x.categoria === p.categoria)
+  .slice(0, 4);
+---
+<Layout titulo={`${p.nombre} | Nohé`} descripcion={p.descripcion}>
+  <section class="mx-auto max-w-6xl px-4 py-6">
+    <a href="/catalogo" class="text-sm font-semibold text-cacao-suave hover:text-terracota">← Volver al catálogo</a>
+
+    <div class="mt-4 grid gap-8 md:grid-cols-2">
+      <div>
+        {fotos.length > 0 ? (
+          <div
+            id="galeria"
+            class="flex snap-x snap-mandatory overflow-x-auto rounded-3xl bg-lana [scrollbar-width:none]"
+          >
+            {fotos.map((f, i) => (
+              <div class="w-full shrink-0 snap-center">
+                <Image
+                  src={f}
+                  alt={`${p.nombre} - foto ${i + 1}`}
+                  widths={[400, 700, 1000]}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  class="aspect-square w-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="flex aspect-square w-full items-center justify-center rounded-3xl bg-lana text-7xl">🧶</div>
+        )}
+
+        {fotos.length > 1 && (
+          <div class="mt-3 flex gap-2">
+            {fotos.map((f, i) => (
+              <button
+                type="button"
+                data-miniatura={i}
+                aria-label={`Ver foto ${i + 1}`}
+                class="overflow-hidden rounded-xl border-2 border-transparent hover:border-terracota focus-visible:border-terracota"
+              >
+                <Image src={f} alt="" width={96} height={96} class="h-16 w-16 object-cover sm:h-20 sm:w-20" />
+              </button>
+            ))}
+          </div>
+        )}
+        {fotos.length > 1 && <p class="mt-2 text-xs text-cacao-suave md:hidden">Desliza para ver más fotos →</p>}
+      </div>
+
+      <div id="compra" data-id={p.id}>
+        <p class="text-sm font-semibold capitalize text-terracota">{p.categoria}</p>
+        <h1 class="mt-1 font-titulo text-3xl font-bold sm:text-4xl">{p.nombre}</h1>
+        <p class="mt-2 text-3xl font-bold text-terracota">{formatoCOP(p.precio)}</p>
+
+        <span
+          class={`mt-3 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+            p.disponibilidad === "disponible" ? "bg-salvia/40" : "bg-mostaza/30"
+          }`}
+        >
+          {p.disponibilidad === "disponible"
+            ? "Disponible ya"
+            : `Por encargo${p.diasElaboracion ? ` · lo tejemos en ${p.diasElaboracion}` : ""}`}
+        </span>
+
+        <p class="mt-5 text-cacao-suave">{p.descripcion}</p>
+        <p class="mt-3 text-sm"><strong>Tamaño:</strong> {p.tamano}</p>
+
+        {opciones.length > 0 && (
+          <fieldset class="mt-5">
+            <legend class="font-bold">{tituloOpcion}</legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {opciones.map((o, i) => (
+                <label class="cursor-pointer">
+                  <input type="radio" name="opcion" value={o} checked={i === 0} class="peer sr-only" />
+                  <span class="inline-block rounded-full bg-lana px-4 py-2 text-sm font-semibold peer-checked:bg-terracota peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-terracota">
+                    {o}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <div class="mt-5 flex items-center gap-3">
+          <span class="font-bold">Cantidad</span>
+          <div class="flex items-center rounded-full bg-lana">
+            <button type="button" id="menos" class="h-10 w-10 text-xl font-bold" aria-label="Quitar uno">−</button>
+            <output id="cantidad" class="w-8 text-center font-bold">1</output>
+            <button type="button" id="mas" class="h-10 w-10 text-xl font-bold" aria-label="Agregar uno">+</button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button id="agregar" type="button" class="rounded-full border-2 border-terracota px-6 py-3 font-bold text-terracota hover:bg-lana">
+            Agregar a mi pedido
+          </button>
+          <button id="pedir-ahora" type="button" class="rounded-full bg-terracota px-6 py-3 font-bold text-white hover:opacity-90">
+            Pedir ahora
+          </button>
+        </div>
+
+        <p class="mt-4 text-sm text-cacao-suave">
+          Envío desde {formatoCOP(ENVIO.primerMunecoCOP)} (+{formatoCOP(ENVIO.adicionalCOP)} por cada muñeco adicional).
+          El pago lo coordinamos por WhatsApp.
+        </p>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <div class="mt-14">
+        <h2 class="font-titulo text-2xl font-bold">Te puede gustar</h2>
+        <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {relacionados.map((r) => <ProductoCard p={r} />)}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <script>
+    import { agregar, avisar } from "../../lib/carrito";
+
+    const compra = document.getElementById("compra");
+    if (compra) {
+      const id = compra.dataset.id as string;
+      const cantidadEl = document.getElementById("cantidad") as HTMLOutputElement;
+      let cantidad = 1;
+
+      const pintar = () => (cantidadEl.textContent = String(cantidad));
+      document.getElementById("menos")?.addEventListener("click", () => {
+        cantidad = Math.max(1, cantidad - 1);
+        pintar();
+      });
+      document.getElementById("mas")?.addEventListener("click", () => {
+        cantidad = Math.min(20, cantidad + 1);
+        pintar();
+      });
+
+      const opcionElegida = () =>
+        (document.querySelector<HTMLInputElement>('input[name="opcion"]:checked')?.value ?? "");
+
+      document.getElementById("agregar")?.addEventListener("click", () => {
+        agregar(id, opcionElegida(), cantidad);
+        avisar("Agregado a tu pedido 🧶");
+      });
+      document.getElementById("pedir-ahora")?.addEventListener("click", () => {
+        agregar(id, opcionElegida(), cantidad);
+        window.location.href = "/pedido";
+      });
+    }
+
+    const galeria = document.getElementById("galeria");
+    document.querySelectorAll<HTMLElement>("[data-miniatura]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const i = Number(boton.dataset.miniatura);
+        galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: "smooth" });
+      });
+    });
+  </script>
+</Layout>

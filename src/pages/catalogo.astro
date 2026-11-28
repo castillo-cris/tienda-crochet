@@ -1,41 +1,182 @@
 ---
-import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import { productos, imagenesDe, formatoCOP } from "../lib/productos";
+import ProductoCard from "../components/ProductoCard.astro";
+import { productos } from "../lib/productos";
+import { normalizar } from "../lib/formato";
+
+const POR_PAGINA = 24;
+const categorias = [...new Set(productos.map((p) => p.categoria))];
+const chip =
+  "rounded-full bg-lana px-4 py-1.5 text-sm font-semibold capitalize aria-pressed:bg-terracota aria-pressed:text-white";
 ---
-<Layout titulo="Catálogo">
+<Layout titulo="Catálogo | Nohé">
   <section class="mx-auto max-w-6xl px-4 py-10">
-    <h1 class="font-titulo text-3xl sm:text-4xl font-bold">Catálogo</h1>
+    <h1 class="font-titulo text-3xl font-bold sm:text-4xl">Catálogo</h1>
     <p class="mt-2 text-cacao-suave">Elige tu muñeco favorito 🧸</p>
 
-    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-      {productos.map((p) => {
-        const fotos = imagenesDe(p);
-        return (
-          <article class="overflow-hidden rounded-2xl bg-white shadow-sm">
-            {fotos[0] && (
-              <Image
-                src={fotos[0]}
-                alt={p.nombre}
-                widths={[300, 500, 700]}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                class="aspect-square w-full object-cover"
-              />
-            )}
-            <div class="p-3">
-              <h2 class="font-titulo text-base font-bold">{p.nombre}</h2>
-              <p class="font-bold text-terracota">{formatoCOP(p.precio)}</p>
-              <span
-                class={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  p.disponibilidad === "disponible" ? "bg-salvia/40" : "bg-mostaza/30"
-                }`}
-              >
-                {p.disponibilidad === "disponible" ? "Disponible ya" : `Por encargo · ${p.diasElaboracion}`}
-              </span>
-            </div>
-          </article>
-        );
-      })}
+    <div class="mt-6 space-y-4">
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input
+          id="buscador"
+          type="search"
+          placeholder="Buscar muñeco…"
+          aria-label="Buscar muñeco"
+          class="w-full rounded-full border border-durazno bg-white px-5 py-3 outline-none focus:border-terracota"
+        />
+        <select
+          id="orden"
+          aria-label="Ordenar por"
+          class="rounded-full border border-durazno bg-white px-4 py-3 sm:w-56"
+        >
+          <option value="novedades">Novedades</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+          <option value="nombre">Nombre A–Z</option>
+        </select>
+      </div>
+
+      {categorias.length > 1 && (
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-grupo="categoria">
+          <button type="button" class={chip} data-valor="todas" aria-pressed="true">Todos</button>
+          {categorias.map((c) => (
+            <button type="button" class={chip} data-valor={c} aria-pressed="false">{c}</button>
+          ))}
+        </div>
+      )}
+
+      <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-grupo="disp">
+        <button type="button" class={chip} data-valor="todas" aria-pressed="true">Todas</button>
+        <button type="button" class={chip} data-valor="disponible" aria-pressed="false">Disponible ya</button>
+        <button type="button" class={chip} data-valor="encargo" aria-pressed="false">Por encargo</button>
+      </div>
+    </div>
+
+    <p id="contador" class="mt-6 text-sm font-semibold text-cacao-suave" aria-live="polite"></p>
+
+    <ul id="grid" class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {productos.map((p, i) => (
+        <li
+          data-item
+          data-indice={i}
+          data-categoria={p.categoria}
+          data-disp={p.disponibilidad}
+          data-precio={p.precio}
+          data-nombre={normalizar(p.nombre)}
+          data-busqueda={normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`)}
+          class={i >= POR_PAGINA ? "hidden" : ""}
+        >
+          <ProductoCard p={p} />
+        </li>
+      ))}
+    </ul>
+
+    <div id="vacio" class="hidden py-16 text-center">
+      <p class="text-4xl">🧶</p>
+      <p class="mt-2 font-bold">No encontramos muñecos con esos filtros</p>
+      <button id="limpiar" type="button" class="mt-4 rounded-full bg-terracota px-6 py-3 font-bold text-white">
+        Quitar filtros
+      </button>
+    </div>
+
+    <div class="mt-8 text-center">
+      <button
+        id="ver-mas"
+        type="button"
+        class="hidden rounded-full border-2 border-terracota px-8 py-3 font-bold text-terracota hover:bg-lana"
+      >
+        Ver más
+      </button>
     </div>
   </section>
+
+  <script define:vars={{ POR_PAGINA }}>
+    const grid = document.getElementById("grid");
+    const items = Array.from(grid.querySelectorAll("[data-item]"));
+    const buscador = document.getElementById("buscador");
+    const orden = document.getElementById("orden");
+    const verMas = document.getElementById("ver-mas");
+    const contador = document.getElementById("contador");
+    const vacio = document.getElementById("vacio");
+    const limpiar = document.getElementById("limpiar");
+
+    const filtros = { categoria: "todas", disp: "todas" };
+    let visibles = POR_PAGINA;
+
+    const normalizar = (t) =>
+      t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+    function aplicar() {
+      const q = normalizar(buscador.value.trim());
+      const lista = items.filter((li) => {
+        const d = li.dataset;
+        return (
+          (filtros.categoria === "todas" || d.categoria === filtros.categoria) &&
+          (filtros.disp === "todas" || d.disp === filtros.disp) &&
+          (!q || d.busqueda.includes(q))
+        );
+      });
+
+      const modo = orden.value;
+      lista.sort((a, b) => {
+        if (modo === "precio-asc") return Number(a.dataset.precio) - Number(b.dataset.precio);
+        if (modo === "precio-desc") return Number(b.dataset.precio) - Number(a.dataset.precio);
+        if (modo === "nombre") return a.dataset.nombre.localeCompare(b.dataset.nombre, "es");
+        return Number(a.dataset.indice) - Number(b.dataset.indice);
+      });
+
+      items.forEach((li) => li.classList.add("hidden"));
+      lista.forEach((li, i) => {
+        grid.appendChild(li);
+        li.classList.toggle("hidden", i >= visibles);
+      });
+
+      contador.textContent = lista.length + (lista.length === 1 ? " muñeco" : " muñecos");
+      vacio.classList.toggle("hidden", lista.length > 0);
+      const restantes = lista.length - visibles;
+      verMas.classList.toggle("hidden", restantes <= 0);
+      verMas.textContent = "Ver más (" + restantes + " restantes)";
+    }
+
+    function reiniciar() {
+      visibles = POR_PAGINA;
+      aplicar();
+    }
+
+    function marcar(grupo, valor) {
+      filtros[grupo] = valor;
+      document.querySelectorAll('[data-grupo="' + grupo + '"] button').forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.valor === valor));
+      });
+    }
+
+    document.querySelectorAll("[data-grupo]").forEach((contenedor) => {
+      contenedor.addEventListener("click", (e) => {
+        const boton = e.target.closest("button");
+        if (!boton) return;
+        marcar(contenedor.dataset.grupo, boton.dataset.valor);
+        reiniciar();
+      });
+    });
+
+    buscador.addEventListener("input", reiniciar);
+    orden.addEventListener("change", reiniciar);
+    verMas.addEventListener("click", () => {
+      visibles += POR_PAGINA;
+      aplicar();
+    });
+    limpiar.addEventListener("click", () => {
+      buscador.value = "";
+      orden.value = "novedades";
+      marcar("categoria", "todas");
+      marcar("disp", "todas");
+      reiniciar();
+    });
+
+    // Permite enlaces como /catalogo?categoria=animales
+    const inicial = new URLSearchParams(location.search).get("categoria");
+    if (inicial && document.querySelector('[data-grupo="categoria"] [data-valor="' + CSS.escape(inicial) + '"]')) {
+      marcar("categoria", inicial);
+    }
+    aplicar();
+  </script>
 </Layout>
