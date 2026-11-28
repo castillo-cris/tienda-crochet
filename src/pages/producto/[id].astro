@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import ProductoCard from "../../components/ProductoCard.astro";
 import { productos, imagenesDe, type Producto } from "../../lib/productos";
@@ -12,13 +12,17 @@ export function getStaticPaths() {
 
 const { p } = Astro.props as { p: Producto };
 const fotos = imagenesDe(p);
+// Imagen que se verá al compartir este producto en WhatsApp/Instagram
+const imagenCompartir = fotos[0]
+  ? (await getImage({ src: fotos[0], width: 1200, height: 630, format: "jpeg" })).src
+  : undefined;
 const opciones = p.opciones ?? [];
 const tituloOpcion = p.opcionesTitulo ?? "Color";
 const relacionados = productos
   .filter((x) => x.id !== p.id && x.categoria === p.categoria)
   .slice(0, 4);
 ---
-<Layout titulo={`${p.nombre} | Nohé`} descripcion={p.descripcion}>
+<Layout titulo={`${p.nombre} | Nohé`} descripcion={p.descripcion} imagen={imagenCompartir}>
   <section class="mx-auto max-w-6xl px-4 py-6">
     <a href="/catalogo" class="text-sm font-semibold text-cacao-suave hover:text-terracota">← Volver al catálogo</a>
 

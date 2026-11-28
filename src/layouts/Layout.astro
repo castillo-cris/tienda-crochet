@@ -6,13 +6,18 @@ interface Props {
   titulo?: string;
   descripcion?: string;
   ocultarWhatsApp?: boolean;
+  imagen?: string; // ruta de la imagen para compartir, ej: /og.jpg
 }
 
 const {
   titulo = `${TIENDA.nombre} | Amigurumis tejidos a mano`,
   descripcion = TIENDA.descripcion,
   ocultarWhatsApp = false,
+  imagen = "/og.jpg",
 } = Astro.props;
+
+const urlPagina = new URL(Astro.url.pathname, Astro.site);
+const urlImagen = new URL(imagen, Astro.site);
 
 const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(
   "¡Hola! Quisiera más información sobre sus muñecos 🧶"
@@ -34,6 +39,13 @@ const enlaces = [
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={TIENDA.nombre} />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content={urlPagina.href} />
+    <meta property="og:image" content={urlImagen.href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={urlImagen.href} />
+    <link rel="canonical" href={urlPagina.href} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
