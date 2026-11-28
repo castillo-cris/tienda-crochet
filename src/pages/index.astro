@@ -1,16 +1,29 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import { TIENDA } from "../config";
 ---
+<Layout>
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:py-20 text-center">
+    <p class="font-semibold text-terracota">Hecho a mano 🧶</p>
+    <h1 class="mt-2 font-titulo text-4xl sm:text-6xl font-bold leading-tight">
+      Muñecos tejidos para abrazar
+    </h1>
+    <p class="mx-auto mt-4 max-w-xl text-lg text-cacao-suave">
+      Amigurumis únicos en crochet, hechos con cariño. Elige el tuyo y pídelo por WhatsApp.
+    </p>
+    <a
+      href="/catalogo"
+      class="mt-8 inline-block rounded-full bg-terracota px-8 py-4 text-lg font-bold text-white shadow hover:opacity-90"
+    >
+      Ver catálogo
+    </a>
+  </section>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+  <section class="bg-lana py-10">
+    <div class="mx-auto max-w-6xl grid gap-6 px-4 text-center sm:grid-cols-3">
+      <div><p class="text-2xl">🧶</p><p class="font-bold">Hecho a mano</p><p class="text-sm text-cacao-suave">Cada pieza es única</p></div>
+      <div><p class="text-2xl">📦</p><p class="font-bold">Envíos a toda Colombia</p><p class="text-sm text-cacao-suave">Te calculamos el envío al pedir</p></div>
+      <div><p class="text-2xl">💬</p><p class="font-bold">Pedido por WhatsApp</p><p class="text-sm text-cacao-suave">Pagas por Nequi, Daviplata, Bre-B o transferencia</p></div>
+    </div>
+  </section>
+</Layout>

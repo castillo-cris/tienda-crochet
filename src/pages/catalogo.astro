@@ -1,0 +1,41 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import { productos, imagenesDe, formatoCOP } from "../lib/productos";
+---
+<Layout titulo="Catálogo">
+  <section class="mx-auto max-w-6xl px-4 py-10">
+    <h1 class="font-titulo text-3xl sm:text-4xl font-bold">Catálogo</h1>
+    <p class="mt-2 text-cacao-suave">Elige tu muñeco favorito 🧸</p>
+
+    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {productos.map((p) => {
+        const fotos = imagenesDe(p);
+        return (
+          <article class="overflow-hidden rounded-2xl bg-white shadow-sm">
+            {fotos[0] && (
+              <Image
+                src={fotos[0]}
+                alt={p.nombre}
+                widths={[300, 500, 700]}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                class="aspect-square w-full object-cover"
+              />
+            )}
+            <div class="p-3">
+              <h2 class="font-titulo text-base font-bold">{p.nombre}</h2>
+              <p class="font-bold text-terracota">{formatoCOP(p.precio)}</p>
+              <span
+                class={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  p.disponibilidad === "disponible" ? "bg-salvia/40" : "bg-mostaza/30"
+                }`}
+              >
+                {p.disponibilidad === "disponible" ? "Disponible ya" : `Por encargo · ${p.diasElaboracion}`}
+              </span>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,64 @@
+---
+import "../styles/global.css";
+import { TIENDA } from "../config";
+
+const { titulo = TIENDA.nombre, descripcion = TIENDA.descripcion } = Astro.props;
+const waHola = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent("¡Hola! Quisiera más información sobre sus muñecos 🧶")}`;
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="icon" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-crema text-cacao font-texto antialiased">
+    <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur border-b border-durazno/50">
+      <div class="mx-auto max-w-6xl flex items-center justify-between px-4 py-3">
+        <a href="/" class="flex items-center gap-2">
+          <img src="/logo.png" alt={`Logo ${TIENDA.nombre}`} class="h-10 w-auto" />
+          <span class="font-titulo text-lg font-bold hidden sm:inline">{TIENDA.nombre}</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm font-semibold">
+          <a href="/catalogo" class="hover:text-terracota">Catálogo</a>
+          <a href="/personalizados" class="hover:text-terracota">Personalizados</a>
+          <a href="/preguntas-frecuentes" class="hover:text-terracota">Preguntas</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-16 bg-lana border-t border-durazno/50">
+      <div class="mx-auto max-w-6xl px-4 py-8 text-sm text-cacao-suave space-y-2">
+        <p class="font-titulo text-base text-cacao">{TIENDA.nombre}</p>
+        <p>Muñecos tejidos a mano con mucho cariño.</p>
+        <p class="flex gap-4">
+          <a href={TIENDA.instagram} class="underline">Instagram</a>
+          <a href={TIENDA.tiktok} class="underline">TikTok</a>
+          <a href={waHola} class="underline">WhatsApp</a>
+        </p>
+      </div>
+    </footer>
+
+    <a
+      href={waHola}
+      target="_blank"
+      rel="noopener"
+      aria-label="Escríbenos por WhatsApp"
+      class="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-wa px-4 py-3 font-bold text-white shadow-lg"
+    >
+      <span>💬</span><span class="hidden sm:inline">WhatsApp</span>
+    </a>
+  </body>
+</html>

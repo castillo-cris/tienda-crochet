@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+@theme {
+  --color-crema: #FFF8F0;
+  --color-lana: #FDEFE2;
+  --color-rosa: #F4B9B2;
+  --color-durazno: #F6C7A6;
+  --color-salvia: #A8C3A0;
+  --color-mostaza: #E9B949;
+  --color-terracota: #B5593B;
+  --color-cacao: #4A3428;
+  --color-cacao-suave: #7A6254;
+  --color-wa: #1FA855;
+
+  --font-titulo: "Fraunces", serif;
+  --font-texto: "Nunito", sans-serif;
+}

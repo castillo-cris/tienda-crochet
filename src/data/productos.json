@@ -1,0 +1,13 @@
+[
+  {
+    "id": "osito-teo",
+    "nombre": "Osito Teo",
+    "precio": 65000,
+    "categoria": "animales",
+    "tamano": "25 cm",
+    "descripcion": "Osito suave tejido en algodón. Ojos de seguridad.",
+    "disponibilidad": "encargo",
+    "diasElaboracion": "5 a 8 días",
+    "imagenes": ["1.jpg", "2.jpg", "3.jpg"]
+  }
+]
